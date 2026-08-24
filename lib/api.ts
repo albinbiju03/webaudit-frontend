@@ -1,7 +1,6 @@
 import type { AuditResult } from "./types";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "https://webaudit-backend.onrender.com";
+const API_BASE_URL = "https://webaudit-backend.onrender.com";
 
 export interface AIInsightAction {
   priority: "high" | "medium" | "low";
@@ -99,7 +98,7 @@ export async function getAIInsights(
       },
       body: JSON.stringify({
         audit,
-        audit_id: audit.audit_id, // <--- Passing database ID back for storage
+        audit_id: audit.audit_id,
       }),
       cache: "no-store",
     }
