@@ -38,8 +38,8 @@ export interface AuditResult {
   }>;
 
   audit_summary?: {
-    strongest_category?: {name: string; score: number};
-    weakest_category?: {name: string; score: number};
+    strongest_category?: { name: string; score: number };
+    weakest_category?: { name: string; score: number };
     recommendation_count?: number;
     priority?: string;
   };
@@ -65,4 +65,31 @@ export interface AuditResult {
   performance_details?: Record<string, any>;
 
   recommendations: string[];
+}
+
+export interface AIInsightAction {
+  priority: "high" | "medium" | "low";
+  issue: string;
+  why_it_matters: string;
+  action: string;
+}
+
+export interface AIInsights {
+  summary: string;
+  priority_actions: AIInsightAction[];
+  seo_explanation: string;
+  technical_explanation: string;
+  performance_explanation: string;
+  accessibility_explanation: string;
+  security_explanation: string;
+}
+
+export interface AIInsightsResponse {
+  status: "success" | "error" | "unavailable";
+  provider?: string;
+  model?: string;
+  insights?: AIInsights;
+  message?: string;
+  details?: string;
+  raw_response?: string;
 }

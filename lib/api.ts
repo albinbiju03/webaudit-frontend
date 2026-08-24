@@ -1,33 +1,4 @@
-import type { AuditResult } from "./types";
-
 const API_BASE_URL = "https://webaudit-backend.onrender.com";
-
-export interface AIInsightAction {
-  priority: "high" | "medium" | "low";
-  issue: string;
-  why_it_matters: string;
-  action: string;
-}
-
-export interface AIInsights {
-  summary: string;
-  priority_actions: AIInsightAction[];
-  seo_explanation: string;
-  technical_explanation: string;
-  performance_explanation: string;
-  accessibility_explanation: string;
-  security_explanation: string;
-}
-
-export interface AIInsightsResponse {
-  status: "success" | "error" | "unavailable";
-  provider?: string;
-  model?: string;
-  insights?: AIInsights;
-  message?: string;
-  details?: string;
-  raw_response?: string;
-}
 
 async function parseResponse<T = any>(
   response: Response
