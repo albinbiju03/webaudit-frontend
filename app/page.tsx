@@ -28,8 +28,8 @@ import {
   Zap,
 } from "lucide-react";
 
-import { analyzeWebsite } from "@/lib/api"; // Removed getAIInsights so we can pass the audit_id directly below
-import type { AuditResult } from "@/lib/types";
+import { analyzeWebsite, getAIInsights } from "@/lib/api"; // <--- Imported getAIInsights here
+import type { AuditResult, AIInsightsResponse } from "@/lib/types";
 
 function scoreTone(score: number) {
   if (score >= 90) return "emerald";
@@ -202,7 +202,7 @@ export default function Home() {
   const [aiLoading, setAiLoading] =
     useState(false);
 
-  const [ai, setAi] = useState<any>(null);
+  const [ai, setAi] = useState<AIInsightsResponse | null>(null);
 
   const [copied, setCopied] = useState(false);
 
@@ -270,26 +270,9 @@ export default function Home() {
     setAi(null);
 
     try {
-      // 1. Send the audit data AND the audit_id back to Django
-      const res = await fetch("http://127.0.0.1:8000/api/ai-insights/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          audit: result,
-          audit_id: (result as any).audit_id, // Extract the ID returned from the first API call
-        }),
-      });
-
-      const data = await res.json();
-
-      // 2. Handle HTTP errors gracefully
-      if (!res.ok) {
-        throw data;
-      }
-
-      // 3. Set the AI state successfully
+      // Use the clean getAIInsights helper function bound to production URL
+      const data = await getAIInsights(result);
       setAi(data);
-
     } catch (e: any) {
       console.error("AI insights error:", e);
 
@@ -337,23 +320,15 @@ export default function Home() {
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#050812] text-white">
 
-      {/* ======================================================
-          BACKGROUND
-      ====================================================== */}
-
+      {/* BACKGROUND */}
       <div className="pointer-events-none fixed inset-0 -z-10">
         <div className="absolute left-1/2 top-[-260px] h-[560px] w-[900px] -translate-x-1/2 rounded-full bg-cyan-500/10 blur-[140px]" />
-
         <div className="absolute right-[-220px] top-[30%] h-[480px] w-[480px] rounded-full bg-blue-600/10 blur-[130px]" />
       </div>
 
-      {/* ======================================================
-          HEADER
-      ====================================================== */}
-
+      {/* HEADER */}
       <header className="sticky top-0 z-30 border-b border-white/5 bg-[#050812]/75 backdrop-blur-2xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
-
           <a
             href="#"
             className="flex items-center gap-3"
@@ -377,24 +352,13 @@ export default function Home() {
           </a>
 
           <nav className="hidden items-center gap-7 text-sm text-slate-400 md:flex">
-            <a
-              href="#results"
-              className="hover:text-white"
-            >
+            <a href="#results" className="hover:text-white">
               Audit
             </a>
-
-            <a
-              href="#capabilities"
-              className="hover:text-white"
-            >
+            <a href="#capabilities" className="hover:text-white">
               Capabilities
             </a>
-
-            <a
-              href="#architecture"
-              className="hover:text-white"
-            >
+            <a href="#architecture" className="hover:text-white">
               Architecture
             </a>
           </nav>
@@ -406,13 +370,9 @@ export default function Home() {
         </div>
       </header>
 
-      {/* ======================================================
-          HERO
-      ====================================================== */}
-
+      {/* HERO */}
       <section className="mx-auto max-w-7xl px-5 pb-16 pt-20 text-center lg:px-8 lg:pt-28">
         <div className="mx-auto max-w-4xl">
-
           <div className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/5 px-4 py-2 text-xs font-bold text-cyan-300">
             <Sparkles size={14} />
             AI-ready website intelligence platform
@@ -434,7 +394,6 @@ export default function Home() {
           </p>
 
           <div className="mx-auto mt-9 max-w-3xl">
-
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -443,7 +402,6 @@ export default function Home() {
               className="rounded-3xl border border-white/10 bg-white/[0.045] p-2 shadow-2xl shadow-cyan-950/30 backdrop-blur-2xl"
             >
               <div className="flex flex-col gap-2 sm:flex-row">
-
                 <div className="relative flex-1">
                   <Globe
                     className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
@@ -502,14 +460,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ======================================================
-          LOADING
-      ====================================================== */}
-
+      {/* LOADING */}
       {loading && (
         <section className="mx-auto max-w-7xl px-5 pb-16 lg:px-8">
           <div className="rounded-3xl border border-white/10 bg-white/[0.025] p-8 text-center">
-
             <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-cyan-400/10 text-cyan-300">
               <Loader2
                 className="animate-spin"
@@ -533,20 +487,13 @@ export default function Home() {
         </section>
       )}
 
-      {/* ======================================================
-          RESULTS
-      ====================================================== */}
-
+      {/* RESULTS */}
       {result && (
         <section
           id="results"
           className="mx-auto max-w-7xl scroll-mt-24 space-y-7 px-5 pb-20 lg:px-8"
         >
-
-          {/* Audit header */}
-
           <div className="flex flex-col justify-between gap-4 rounded-3xl border border-white/10 bg-white/[0.025] p-6 sm:flex-row sm:items-center">
-
             <div>
               <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-cyan-300">
                 <Target size={14} />
@@ -569,16 +516,12 @@ export default function Home() {
             </div>
 
             <div className="flex flex-wrap gap-2">
-
               <button
                 onClick={copyReport}
                 className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold hover:bg-white/10"
               >
                 <Copy size={15} />
-
-                {copied
-                  ? "Copied"
-                  : "Copy JSON"}
+                {copied ? "Copied" : "Copy JSON"}
               </button>
 
               <button
@@ -596,29 +539,23 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Score rings */}
-
           <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr_1fr_1fr]">
-
             <ScoreRing
               score={result.overall_score}
               title="Overall health"
               icon={Activity}
               large
             />
-
             <ScoreRing
               score={result.seo_score}
               title="SEO"
               icon={Search}
             />
-
             <ScoreRing
               score={result.performance_score}
               title="Performance"
               icon={Gauge}
             />
-
             <ScoreRing
               score={result.security_score}
               title="Security"
@@ -626,10 +563,7 @@ export default function Home() {
             />
           </div>
 
-          {/* Stats */}
-
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-
             <Stat
               label="Accessibility"
               value={`${Math.round(
@@ -637,7 +571,6 @@ export default function Home() {
               )}/100`}
               icon={ShieldCheck}
             />
-
             <Stat
               label="Technical SEO"
               value={`${Math.round(
@@ -645,13 +578,11 @@ export default function Home() {
               )}/100`}
               icon={Server}
             />
-
             <Stat
               label="Images without ALT"
               value={result.images_without_alt}
               icon={ImageIcon}
             />
-
             <Stat
               label="Total links"
               value={result.link_count}
@@ -659,16 +590,12 @@ export default function Home() {
             />
           </div>
 
-          {/* Snapshot */}
-
           <div className="grid gap-7 lg:grid-cols-2">
-
             <Section
               title="Audit snapshot"
               icon={BarChart3}
             >
               <div className="space-y-4">
-
                 {[
                   ["SEO", result.seo_score],
                   [
@@ -687,36 +614,33 @@ export default function Home() {
                     "Security",
                     result.security_score,
                   ],
-                ].map(
-                  ([name, value]: any) => (
-                    <div key={name}>
-                      <div className="mb-2 flex justify-between text-sm">
-                        <span className="text-slate-400">
-                          {name}
-                        </span>
-
-                        <span className="font-bold">
-                          {Math.round(value)}
-                        </span>
-                      </div>
-
-                      <div className="h-2 overflow-hidden rounded-full bg-white/5">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-500"
-                          style={{
-                            width: `${Math.max(
-                              0,
-                              Math.min(
-                                100,
-                                value
-                              )
-                            )}%`,
-                          }}
-                        />
-                      </div>
+                ].map(([name, value]: any) => (
+                  <div key={name}>
+                    <div className="mb-2 flex justify-between text-sm">
+                      <span className="text-slate-400">
+                        {name}
+                      </span>
+                      <span className="font-bold">
+                        {Math.round(value)}
+                      </span>
                     </div>
-                  )
-                )}
+
+                    <div className="h-2 overflow-hidden rounded-full bg-white/5">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-500"
+                        style={{
+                          width: `${Math.max(
+                            0,
+                            Math.min(
+                              100,
+                              value
+                            )
+                          )}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
             </Section>
 
@@ -725,7 +649,6 @@ export default function Home() {
               icon={Info}
             >
               <div className="grid gap-3 sm:grid-cols-2">
-
                 <Stat
                   label="Title length"
                   value={
@@ -734,7 +657,6 @@ export default function Home() {
                   }
                   icon={Search}
                 />
-
                 <Stat
                   label="Description length"
                   value={
@@ -744,13 +666,11 @@ export default function Home() {
                   }
                   icon={Info}
                 />
-
                 <Stat
                   label="H1 count"
                   value={result.h1_count}
                   icon={Target}
                 />
-
                 <Stat
                   label="Headings"
                   value={result.heading_count}
@@ -760,15 +680,12 @@ export default function Home() {
             </Section>
           </div>
 
-          {/* Recommendations */}
-
           <Section
             title="Priority recommendations"
             icon={AlertCircle}
           >
             {recommendations.length ? (
               <div className="grid gap-3 md:grid-cols-2">
-
                 {recommendations.map(
                   (item, i) => (
                     <div
@@ -778,7 +695,6 @@ export default function Home() {
                       <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-amber-400/10 text-amber-300 text-xs font-bold">
                         {i + 1}
                       </span>
-
                       <p className="text-sm leading-6 text-slate-300">
                         {item}
                       </p>
@@ -794,24 +710,18 @@ export default function Home() {
             )}
           </Section>
 
-          {/* ==================================================
-              AI IMPROVEMENT PLAN
-          ================================================== */}
-
+          {/* AI IMPROVEMENT PLAN */}
           <Section
             title="AI improvement plan"
             icon={Sparkles}
           >
-
             <div className="flex flex-col justify-between gap-4 rounded-2xl border border-cyan-400/10 bg-cyan-400/[0.035] p-5 sm:flex-row sm:items-center">
-
               <div>
                 <p className="font-semibold text-white">
                   Turn audit findings into an implementation plan
                 </p>
-
                 <p className="mt-1 text-sm text-slate-500">
-                  Uses your local Ollama model when configured.
+                  Powered by Google Gemini cloud intelligence.
                 </p>
               </div>
 
@@ -837,37 +747,26 @@ export default function Home() {
               </button>
             </div>
 
-            {/* AI response */}
-
             {ai && (
               <div className="mt-5 rounded-2xl border border-white/10 bg-black/20 p-5">
-
-                {/* AI UNAVAILABLE */}
-
                 {ai.status === "unavailable" ? (
                   <div className="flex gap-3 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4">
-
                     <AlertCircle
                       className="mt-0.5 shrink-0 text-amber-300"
                       size={18}
                     />
-
                     <div className="min-w-0">
-
                       <p className="font-semibold text-amber-200">
                         AI insights unavailable
                       </p>
-
                       <p className="mt-1 text-sm leading-6 text-amber-100/70">
                         {ai.message}
                       </p>
-
                       {ai.details && (
                         <details className="mt-3">
                           <summary className="cursor-pointer text-xs text-amber-200/70">
                             Show technical details
                           </summary>
-
                           <pre className="mt-2 max-h-[300px] overflow-auto whitespace-pre-wrap break-words rounded-lg bg-black/30 p-3 text-xs leading-5 text-slate-500">
                             {typeof ai.details ===
                             "string"
@@ -882,20 +781,10 @@ export default function Home() {
                       )}
                     </div>
                   </div>
-
                 ) : ai.status === "success" &&
                   ai.insights ? (
-
-                  /* ==================================================
-                      AI SUCCESS
-                  ================================================== */
-
                   <div className="space-y-6">
-
-                    {/* AI metadata */}
-
                     <div className="flex flex-wrap items-center gap-2">
-
                       <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/5 px-3 py-1.5 text-xs font-semibold text-emerald-300">
                         <CheckCircle2 size={14} />
                         AI analysis complete
@@ -914,15 +803,11 @@ export default function Home() {
                       )}
                     </div>
 
-                    {/* Summary */}
-
                     <div className="rounded-2xl border border-cyan-400/10 bg-cyan-400/[0.035] p-5">
-
                       <div className="flex items-center gap-3">
                         <span className="grid h-9 w-9 place-items-center rounded-xl bg-cyan-400/10 text-cyan-300">
                           <Sparkles size={17} />
                         </span>
-
                         <h3 className="font-bold text-white">
                           Executive summary
                         </h3>
@@ -934,15 +819,12 @@ export default function Home() {
                       </p>
                     </div>
 
-                    {/* Priority actions */}
-
                     {Array.isArray(
                       ai.insights.priority_actions
                     ) &&
                       ai.insights.priority_actions.length >
                         0 && (
                         <div>
-
                           <h3 className="mb-4 flex items-center gap-2 font-bold text-white">
                             <Target
                               size={18}
@@ -952,13 +834,11 @@ export default function Home() {
                           </h3>
 
                           <div className="grid gap-4">
-
                             {ai.insights.priority_actions.map(
                               (
                                 action: any,
                                 index: number
                               ) => {
-
                                 const priority =
                                   String(
                                     action.priority ||
@@ -988,11 +868,8 @@ export default function Home() {
                                     key={`${action.issue}-${index}`}
                                     className={`rounded-2xl border p-5 ${priorityClass}`}
                                   >
-
                                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-
                                       <div className="flex items-center gap-3">
-
                                         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/5 text-sm font-bold text-white">
                                           {index + 1}
                                         </span>
@@ -1005,7 +882,6 @@ export default function Home() {
                                       </div>
 
                                       <div className="flex-1">
-
                                         <h4 className="font-bold text-white">
                                           {action.issue ||
                                             "Website issue"}
@@ -1016,7 +892,6 @@ export default function Home() {
                                             <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                                               Why it matters
                                             </p>
-
                                             <p className="mt-1 text-sm leading-6 text-slate-300">
                                               {
                                                 action.why_it_matters
@@ -1030,7 +905,6 @@ export default function Home() {
                                             <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                                               Recommended action
                                             </p>
-
                                             <p className="mt-1 text-sm leading-6 text-slate-300">
                                               {action.action}
                                             </p>
@@ -1046,10 +920,7 @@ export default function Home() {
                         </div>
                       )}
 
-                    {/* Explanations */}
-
                     <div className="grid gap-4 md:grid-cols-2">
-
                       {[
                         [
                           "SEO explanation",
@@ -1086,13 +957,10 @@ export default function Home() {
                             key={title}
                             className="rounded-2xl border border-white/10 bg-white/[0.025] p-5"
                           >
-
                             <div className="flex items-center gap-3">
-
                               <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/5 text-cyan-300">
                                 <Icon size={17} />
                               </span>
-
                               <h3 className="font-bold text-white">
                                 {title}
                               </h3>
@@ -1107,18 +975,11 @@ export default function Home() {
                       )}
                     </div>
                   </div>
-
                 ) : (
-
-                  /* ==================================================
-                      UNKNOWN AI RESPONSE
-                  ================================================== */
-
                   <div>
                     <p className="text-sm text-slate-300">
                       AI returned an unexpected response.
                     </p>
-
                     <pre className="mt-4 max-h-[400px] overflow-auto whitespace-pre-wrap text-xs leading-6 text-slate-500">
                       {JSON.stringify(
                         ai,
@@ -1132,18 +993,13 @@ export default function Home() {
             )}
           </Section>
 
-          {/* ==================================================
-              CRAWL & INDEXING
-          ================================================== */}
-
+          {/* CRAWL & INDEXING */}
           <div className="grid gap-7 lg:grid-cols-2">
-
             <Section
               title="Crawl & indexing"
               icon={Globe}
             >
               <div className="space-y-3">
-
                 {[
                   [
                     "Robots.txt",
@@ -1185,7 +1041,6 @@ export default function Home() {
                     <span className="text-sm text-slate-400">
                       {a}
                     </span>
-
                     <span className="text-sm font-semibold">
                       {b}
                     </span>
@@ -1199,7 +1054,6 @@ export default function Home() {
               icon={ExternalLink}
             >
               <div className="space-y-3">
-
                 {[
                   [
                     "Open Graph title",
@@ -1244,7 +1098,6 @@ export default function Home() {
                     <span className="text-sm text-slate-400">
                       {a}
                     </span>
-
                     <span className="text-sm font-semibold">
                       {b}
                     </span>
@@ -1254,21 +1107,16 @@ export default function Home() {
             </Section>
           </div>
 
-          {/* ==================================================
-              TECHNICAL DATA
-          ================================================== */}
-
+          {/* TECHNICAL DATA */}
           <Section
             title="Detailed technical data"
             icon={Cpu}
           >
             <details className="group">
-
               <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl border border-white/5 bg-white/[0.02] p-4 text-sm font-semibold">
                 <span>
                   Show raw audit modules
                 </span>
-
                 <ChevronDown className="transition group-open:rotate-180" />
               </summary>
 
@@ -1277,28 +1125,20 @@ export default function Home() {
                   {
                     advanced_seo:
                       result.advanced_seo,
-
                     robots_meta:
                       result.robots_meta,
-
                     link_analysis:
                       result.link_analysis,
-
                     broken_links:
                       result.broken_links,
-
                     nofollow_links:
                       result.nofollow_links,
-
                     mobile_readiness:
                       result.mobile_readiness,
-
                     structured_data:
                       result.structured_data,
-
                     security_headers:
                       result.security_headers,
-
                     performance_details:
                       result.performance_details,
                   },
@@ -1311,16 +1151,12 @@ export default function Home() {
         </section>
       )}
 
-      {/* ======================================================
-          CAPABILITIES
-      ====================================================== */}
-
+      {/* CAPABILITIES */}
       <section
         id="capabilities"
         className="mx-auto max-w-7xl scroll-mt-24 px-5 py-20 lg:px-8"
       >
         <div className="max-w-2xl">
-
           <p className="text-xs font-bold uppercase tracking-[.22em] text-cyan-300">
             Built for depth
           </p>
@@ -1338,7 +1174,6 @@ export default function Home() {
         </div>
 
         <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-
           {[
             [
               "SEO intelligence",
@@ -1368,7 +1203,7 @@ export default function Home() {
             [
               "AI recommendations",
               Sparkles,
-              "Optional local Ollama analysis grounded in the actual audit output.",
+              "Optional cloud AI analysis grounded in the actual audit output.",
             ],
           ].map(
             ([title, Icon, desc]: any) => (
@@ -1394,29 +1229,23 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ======================================================
-          ARCHITECTURE
-      ====================================================== */}
-
+      {/* ARCHITECTURE */}
       <section
         id="architecture"
         className="border-y border-white/5 bg-white/[0.015]"
       >
         <div className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
-
           <div className="text-center">
-
             <p className="text-xs font-bold uppercase tracking-[.22em] text-cyan-300">
               Architecture
             </p>
 
             <h2 className="mt-3 text-4xl font-black">
-              Deterministic core + local AI
+              Deterministic core + Cloud AI
             </h2>
           </div>
 
           <div className="mx-auto mt-10 grid max-w-5xl gap-4 md:grid-cols-3">
-
             {[
               [
                 "01",
@@ -1430,8 +1259,8 @@ export default function Home() {
               ],
               [
                 "03",
-                "Ollama",
-                "Optional local model for explanations and action plans.",
+                "Google Gemini",
+                "Cloud-native AI model for explanations and action plans.",
               ],
             ].map(([n, t, d]) => (
               <div
@@ -1455,17 +1284,14 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ======================================================
-          FOOTER
-      ====================================================== */}
-
+      {/* FOOTER */}
       <footer className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-10 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between lg:px-8">
         <span>
           WebAuditAI · Website Intelligence Platform
         </span>
 
         <span>
-          Local-first AI architecture
+          Cloud-first AI architecture
         </span>
       </footer>
     </main>
