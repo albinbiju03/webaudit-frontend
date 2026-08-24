@@ -6,6 +6,7 @@ export type ScoreGrade = {
 export type Recommendation = string;
 
 export interface AuditResult {
+  audit_id?: number;
   status: string;
   message?: string;
   scan_id?: string;
