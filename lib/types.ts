@@ -5,11 +5,62 @@ export type ScoreGrade = {
 
 export type Recommendation = string;
 
+export type RecommendationPriority = "high" | "medium" | "low";
+
+export interface RankedRecommendation {
+  priority: RecommendationPriority;
+  rank?: number;
+  message: string;
+}
+
+export interface CrawledPage {
+  url: string;
+  depth: number;
+  status_code: number;
+  title: string;
+  h1_count: number;
+  outgoing_internal_links?: number;
+}
+
+export interface RoutePrefixGroup {
+  prefix: string;
+  page_count: number;
+  sample_urls: string[];
+}
+
+export interface DOMTreeReport {
+  total_elements: number;
+  max_dom_depth: number;
+  deep_dom_warning: boolean;
+  h1_count: number;
+  heading_count: number;
+  skipped_levels: { from: string; to: string; heading?: string }[];
+}
+
+export interface DSAMetrics {
+  bfs_crawl?: {
+    start_url?: string;
+    pages_crawled?: number;
+    max_depth_reached?: number;
+    pages?: CrawledPage[];
+  };
+  route_prefixes?: RoutePrefixGroup[];
+  dom_tree?: DOMTreeReport;
+}
+
+export interface CacheStats {
+  size: number;
+  max_size: number;
+  ttl_seconds: number;
+}
+
 export interface AuditResult {
   audit_id?: number;
   status: string;
   message?: string;
   scan_id?: string;
+  cache_hit?: boolean;
+  cache_stats?: CacheStats;
   analyzed_at?: string;
   website: string;
   final_url?: string;
@@ -31,11 +82,14 @@ export interface AuditResult {
   score_grade?: ScoreGrade;
   overall_status?: string;
 
-  category_scores?: Record<string, {
-    score: number;
-    status: string;
-    weight: number;
-  }>;
+  category_scores?: Record<
+    string,
+    {
+      score: number;
+      status: string;
+      weight: number;
+    }
+  >;
 
   audit_summary?: {
     strongest_category?: { name: string; score: number };
@@ -51,6 +105,8 @@ export interface AuditResult {
   link_analysis?: Record<string, any>;
   broken_links?: Record<string, any>;
   nofollow_links?: Record<string, any>;
+  crawled_pages?: CrawledPage[];
+  dsa_metrics?: DSAMetrics;
   robots_txt?: Record<string, any>;
   sitemap?: Record<string, any>;
   favicon?: Record<string, any>;
@@ -65,6 +121,7 @@ export interface AuditResult {
   performance_details?: Record<string, any>;
 
   recommendations: string[];
+  ranked_recommendations?: RankedRecommendation[];
 }
 
 export interface AIInsightAction {
