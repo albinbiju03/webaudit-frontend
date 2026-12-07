@@ -2,8 +2,7 @@ import type { AuditResult, AIInsightsResponse } from "@/lib/types";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
-const REQUEST_TIMEOUT_MS = 60000;
-
+const REQUEST_TIMEOUT_MS = 90000;
 async function parseResponse<T = any>(response: Response): Promise<T> {
   let data: any = null;
 
